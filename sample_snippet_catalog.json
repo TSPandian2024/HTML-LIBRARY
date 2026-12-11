@@ -1,0 +1,36 @@
+[
+  {
+    "id": "ncert-c10-m-mens-01",
+    "name": "Class 10 Maths - Minute Hand 14 cm (5 min sweep)",
+    "kind": "animation-solution",
+    "tags": [
+      "ncert",
+      "class10",
+      "maths",
+      "mensuration",
+      "voiceover-english",
+      "animation",
+      "solution"
+    ],
+    "notes": "NCERT Class 10 Maths - Mensuration - Exercise & Question: Ex 11.1 Q3 - Voice Over English - Animation & Solution - minute hand 14 cm sweeps 5 minutes",
+    "folderPath": "My Drive/Teaching/Class10/Maths/Mensuration/minute_hand_14cm_5min",
+    "content": "<!-- HTML5 Canvas Minute Hand (14 cm, 5 min = 30 deg sweep) animation placeholder -->"
+  },
+  {
+    "id": "ncert-c10-m-mens-02",
+    "name": "Class 10 Maths - Circular Brooch 35 mm Diameter (10 sectors)",
+    "kind": "animation",
+    "tags": [
+      "ncert",
+      "class10",
+      "maths",
+      "mensuration",
+      "brooch",
+      "sectors",
+      "animation"
+    ],
+    "notes": "NCERT Class 10 Maths - Mensuration - circular brooch 35 mm diameter divided into 10 equal sectors",
+    "folderPath": "My Drive/Teaching/Class10/Maths/Mensuration/brooch_35mm_10sectors",
+    "content": "<!-- Circular brooch geometry preview snippet -->"
+  }
+]

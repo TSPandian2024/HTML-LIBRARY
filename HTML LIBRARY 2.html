@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Snippet Library — Workspace</title>
+<style>
+  :root{
+    --bg:#f4f6fb; --panel:#ffffff; --ink:#181c28; --sub:#5e657a; --line:#e1e6f0;
+    --accent:#4f46e5; --accent-soft:#eef2ff; --emerald:#0d9488; --danger:#dc2626;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#0b0f19; --panel:#121826; --ink:#f1f5f9; --sub:#94a3b8; --line:#232c42;
+      --accent:#818cf8; --accent-soft:#1e1b4b; --emerald:#2dd4bf; --danger:#f87171;
+      color-scheme: dark;
+    }
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+    padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+  }
+  header{
+    position:sticky; top:0; z-index:10;
+    background:var(--panel); border-bottom:1px solid var(--line);
+    padding:12px 18px; display:flex; flex-wrap:wrap; gap:10px; align-items:center;
+  }
+  .brand{display:flex;align-items:center;gap:10px}
+  .brand h1{font-size:16px;margin:0;font-weight:700}
+  .badge{background:var(--accent-soft);color:var(--accent);font-size:11px;font-weight:600;padding:3px 8px;border-radius:999px}
+  .count{color:var(--sub);font-size:12px}
+  input[type=search]{
+    flex:1; min-width:180px; background:var(--bg); color:var(--ink);
+    border:1px solid var(--line); border-radius:10px; padding:8px 12px; font-size:13.5px;
+  }
+  button{
+    font:inherit; font-size:12.5px; font-weight:500;
+    border-radius:10px; border:1px solid var(--line); background:var(--panel); color:var(--ink);
+    padding:8px 12px; cursor:pointer; display:inline-flex; align-items:center; gap:5px;
+  }
+  button:hover{border-color:var(--accent)}
+  button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  button.danger{color:var(--danger)}
+  #file-in{display:none}
+
+  main{max-width:1220px;margin:0 auto;padding:16px}
+  .drop{
+    border:1.5px dashed var(--line); background:var(--panel); border-radius:14px;
+    padding:16px 20px; text-align:center; color:var(--sub); font-size:12.5px; margin-bottom:14px;
+  }
+  .drop.over{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+
+  .tagbar{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+  .tagbar button{padding:4px 10px;border-radius:999px;font-size:11.5px;background:var(--accent-soft);border-color:transparent;color:var(--ink)}
+  .tagbar button.on{background:var(--accent);color:#fff}
+
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+  .card{
+    background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:14px;
+    cursor:pointer; display:flex; flex-direction:column; gap:7px; transition:border-color .15s,transform .15s;
+  }
+  .card:hover{border-color:var(--accent);transform:translateY(-1px)}
+  .card-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .kind{font-size:11px;font-weight:700;color:var(--accent)}
+  .meta{font-size:11px;color:var(--sub)}
+  .name{font-size:14.5px;font-weight:600;line-height:1.35}
+  .loc{font-size:11px;color:var(--emerald);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hint{font-size:12px;color:var(--sub);line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:auto;padding-top:4px}
+  .tags span{font-size:10.5px;background:var(--accent-soft);color:var(--sub);padding:2px 8px;border-radius:999px}
+
+  .empty{text-align:center;color:var(--sub);padding:56px 20px;font-size:14px}
+
+  dialog{
+    border:1px solid var(--line); border-radius:16px; padding:0;
+    background:var(--panel); color:var(--ink);
+    width:min(980px,95vw); height:min(88vh,860px);
+  }
+  dialog::backdrop{background:rgba(2,6,23,.65)}
+  .dlg-body{height:100%;display:flex;flex-direction:column}
+  .dlg-head{
+    display:flex;flex-wrap:wrap;gap:8px;align-items:center;
+    padding:10px 14px;border-bottom:1px solid var(--line);background:var(--panel);
+  }
+  .dlg-head input[type=text], .dlg-head select{
+    background:var(--bg);color:var(--ink);border:1px solid var(--line);
+    border-radius:8px;padding:7px 10px;font-size:13px;
+  }
+  .dlg-head input.title-in{flex:1.4;min-width:160px;font-weight:600}
+  .dlg-head input.tags-in{flex:1;min-width:140px}
+
+  .stage{flex:1;min-height:160px;display:flex;flex-direction:column;overflow:hidden}
+  iframe{flex:1;border:0;width:100%;background:#fff}
+  textarea.editor{
+    flex:1;width:100%;border:0;resize:none;padding:16px 20px;
+    font:13.5px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    background:#0b1020;color:#e2e8f0;
+  }
+
+  .drawer{
+    border-top:1px solid var(--line);background:var(--bg);
+    padding:10px 14px 12px;display:grid;grid-template-columns:1fr 1fr;gap:10px;
+  }
+  @media (max-width:700px){ .drawer{grid-template-columns:1fr} }
+  .field{display:flex;flex-direction:column;gap:4px}
+  .field label{font-size:11px;font-weight:600;color:var(--sub)}
+  .field input, .field textarea{
+    background:var(--panel);color:var(--ink);border:1px solid var(--line);
+    border-radius:8px;padding:7px 10px;font-size:12.5px;font-family:inherit;
+  }
+  .field textarea{min-height:52px;resize:vertical}
+
+  #status-bar{text-align:center;font-size:11.5px;color:var(--emerald);padding:5px 12px;background:var(--panel);border-bottom:1px solid var(--line);display:none}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <h1>Snippet Library</h1>
+    <span class="badge" id="lib-badge">html</span>
+  </div>
+  <span class="count" id="count">0 items</span>
+  <input type="search" id="search" placeholder="Search title, tags, hints, location or content…">
+  <button class="primary" onclick="openCompose()">＋ New entry</button>
+  <button onclick="document.getElementById('file-in').click()">Import files</button>
+  <button onclick="exportBackup()">Backup (.html)</button>
+  <button onclick="exportCatalogJson()">Export JSON</button>
+<button onclick="document.getElementById('json-in').click()">Import JSON</button>
+<input type="file" id="json-in" accept=".json,application/json" style="display:none">
+  <button id="sync-btn" onclick="toggleSyncFolder()">Link folder</button>
+  <input type="file" id="file-in" multiple accept=".html,.htm,.json,.js,.md,.txt">
+</header>
+<div id="status-bar"></div>
+
+<main>
+  <div class="drop" id="drop">
+    Drop <strong>.html</strong>, <strong>.json</strong>, <strong>.js</strong>, <strong>.md</strong>, or <strong>.txt</strong> files here, or use <strong>Import files</strong>. Identical contents are only stored once, even if the filenames differ. Everything stays local in your browser unless you back up or link a folder.
+  </div>
+  <div class="tagbar" id="tagbar"></div>
+  <div class="grid" id="grid"></div>
+  <div class="empty" id="empty" style="display:none">No entries yet. Click <strong>＋ New entry</strong> or import files to begin.</div>
+</main>
+
+<dialog id="dlg">
+  <div class="dlg-body">
+    <div class="dlg-head">
+      <input type="text" id="e-name" class="title-in" placeholder="Title">
+      <input type="text" id="e-tags" class="tags-in" placeholder="tags, comma separated">
+      <button onclick="openFull()">Open full tab</button>
+      <button class="primary" onclick="downloadOne()">Download</button>
+      <button class="danger" onclick="delOne()">Delete</button>
+      <button onclick="closeDlg()">Save &amp; Close</button>
+    </div>
+    <div class="stage">
+      <iframe id="prevFrame" sandbox="allow-scripts allow-forms allow-pointer-lock allow-same-origin" style="display:none"></iframe>
+      <textarea id="e-content" class="editor" style="display:none"></textarea>
+    </div>
+    <div class="drawer">
+      <div class="field">
+        <label for="e-path">PC / Drive Location or Path (optional)</label>
+        <input type="text" id="e-path" placeholder="e.g. D:\Docs\RTEA_2009.pdf or MyCreatorHub/Math">
+      </div>
+      <div class="field">
+        <label for="e-notes">Notes / Hints / Video ID</label>
+        <textarea id="e-notes" placeholder="Memory hints, YouTube ID/link, topic, or notes…"></textarea>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="compose">
+  <div class="dlg-body">
+    <div class="dlg-head">
+      <input type="text" id="c-name" class="title-in" placeholder="Title or Topic">
+      <select id="c-kind">
+        <option value="note">📝 Note</option>
+        <option value="youtube">🎬 YouTube</option>
+        <option value="script">🎤 Voice-over script</option>
+        <option value="quiz">❓ Quiz</option>
+        <option value="contact">📇 Contact / ref</option>
+        <option value="other">📎 Other</option>
+      </select>
+      <input type="text" id="c-tags" class="tags-in" placeholder="tags, comma separated">
+      <button class="primary" onclick="saveCompose()">Save</button>
+      <button onclick="document.getElementById('compose').close()">Cancel</button>
+    </div>
+    <div class="stage">
+      <textarea id="c-content" class="editor" placeholder="Write your note, YouTube link/ID, script, quiz, or details here…"></textarea>
+    </div>
+    <div class="drawer">
+      <div class="field">
+        <label for="c-path">PC / Drive Location or Path (optional)</label>
+        <input type="text" id="c-path" placeholder="Where is a related PC file located? (leave blank if browser-only)">
+      </div>
+      <div class="field">
+        <label for="c-notes">Quick Hints / Summary</label>
+        <textarea id="c-notes" placeholder="Searchable hints or summary…"></textarea>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<script>
+const LIBRARY_ID = 'html';
+const KIND_LABEL = {
+  html:'HTML', youtube:'YouTube', note:'Note', script:'Script',
+  quiz:'Quiz', contact:'Contact', json:'JSON', js:'JS', md:'Markdown', txt:'Text', other:'Other'
+};
+
+let db, items = [], activeTag = null, curId = null, syncHandle = null, syncTimer = 0, toastTimer = 0;
+
+function openDB(){
+  return new Promise((res,rej)=>{
+    const rq = indexedDB.open('snippetLibrary_' + LIBRARY_ID, 2);
+    rq.onupgradeneeded = ()=>{
+      const d = rq.result;
+      if(!d.objectStoreNames.contains('items')) d.createObjectStore('items',{keyPath:'id'});
+      if(!d.objectStoreNames.contains('settings')) d.createObjectStore('settings',{keyPath:'key'});
+    };
+    rq.onsuccess = ()=>res(rq.result);
+    rq.onerror = ()=>rej(rq.error);
+  });
+}
+function store(name, mode){ return db.transaction(name, mode).objectStore(name); }
+function loadAll(){ return new Promise((res,rej)=>{ const rq=store('items','readonly').getAll(); rq.onsuccess=()=>res(rq.result||[]); rq.onerror=()=>rej(rq.error); }); }
+function putItem(it){ return new Promise((res,rej)=>{ const rq=store('items','readwrite').put(it); rq.onsuccess=()=>res(); rq.onerror=()=>rej(rq.error); }); }
+function delItem(id){ return new Promise((res,rej)=>{ const rq=store('items','readwrite').delete(id); rq.onsuccess=()=>res(); rq.onerror=()=>rej(rq.error); }); }
+function setSetting(key,value){ return new Promise((res,rej)=>{ const rq=store('settings','readwrite').put({key,value}); rq.onsuccess=()=>res(); rq.onerror=()=>rej(rq.error); }); }
+function getSetting(key){ return new Promise((res,rej)=>{ const rq=store('settings','readonly').get(key); rq.onsuccess=()=>res(rq.result?rq.result.value:null); rq.onerror=()=>rej(rq.error); }); }
+
+function titleFrom(html, fallback){
+  try{
+    const t = new DOMParser().parseFromString(html, 'text/html').title;
+    return (t && t.trim()) || fallback;
+  }catch(_){ return fallback; }
+}
+
+async function importFiles(fileList){
+  const files = [...fileList].filter(f => /\.(html?|json|js|md|txt)$/i.test(f.name));
+  if(!files.length){ toast('Select .html, .json, .js, .md, or .txt files.'); return; }
+  let ok = 0, duplicates = 0;
+  for(const f of files){
+    try{
+      const text = await f.text();
+      const isHtml = /\.html?$/i.test(f.name);
+      const extMatch = f.name.match(/\.(json|js|md|txt)$/i);
+      const kind = isHtml ? 'html' : (extMatch ? extMatch[1].toLowerCase() : 'other');
+      const existing = text.length ? items.find(it => (it.html ?? it.content ?? '') === text) : null;
+      if(existing){
+        duplicates++;
+        console.info(`Skipped duplicate content in ${f.name}; already saved as ${existing.name}.`);
+        continue;
+      }
+      const name = isHtml ? titleFrom(text, f.name.replace(/\.html?$/i,'')) : f.name;
+      const rec = {
+        id: Date.now() + '-' + Math.random().toString(36).slice(2,8),
+        name, tags:[], notes:'', folderPath:'', kind,
+        size: f.size, addedAt: Date.now(), updatedAt: Date.now(), source: f.name
+      };
+      if(isHtml) rec.html = text; else rec.content = text;
+      await putItem(rec);
+      ok++;
+    }catch(err){ console.error('Import error:', f.name, err); }
+  }
+  items = await loadAll();
+  render();
+  toast('Imported ' + ok + ' file' + (ok===1?'':'s') + (duplicates ? `; skipped ${duplicates} duplicate${duplicates===1?'':'s'} by content.` : '.'));
+  autoSaveToFolder();
+}
+
+function openCompose(){
+  document.getElementById('c-name').value = '';
+  document.getElementById('c-kind').value = 'note';
+  document.getElementById('c-tags').value = '';
+  document.getElementById('c-path').value = '';
+  document.getElementById('c-notes').value = '';
+  document.getElementById('c-content').value = '';
+  document.getElementById('compose').showModal();
+  document.getElementById('c-name').focus();
+}
+
+async function saveCompose(){
+  const name = document.getElementById('c-name').value.trim();
+  const kind = document.getElementById('c-kind').value;
+  const content = document.getElementById('c-content').value;
+  const notes = document.getElementById('c-notes').value;
+  let folderPath = document.getElementById('c-path').value.trim();
+
+  if(!name && !content.trim() && !notes.trim()){
+    toast('Add a title, content, or note first.');
+    return;
+  }
+
+  const mentionsPcFile = /\b(pdf|doc|docx|ppt|pptx|xls|xlsx|file|folder|drive|pc|laptop|annotated)\b/i.test(name + ' ' + notes + ' ' + content);
+  if(mentionsPcFile && !folderPath){
+    const loc = prompt('You mentioned a PC/drive file — optional location or path (leave blank to add later):', '');
+    if(loc && loc.trim()) folderPath = loc.trim();
+  }
+
+  const tags = document.getElementById('c-tags').value.split(',').map(s=>s.trim()).filter(Boolean);
+  const rec = {
+    id: Date.now() + '-' + Math.random().toString(36).slice(2,8),
+    name: name || ('(untitled ' + kind + ')'),
+    tags, notes, folderPath, kind, content,
+    size: new Blob([content]).size,
+    addedAt: Date.now(), updatedAt: Date.now(), source: 'typed'
+  };
+  await putItem(rec);
+  items = await loadAll();
+  document.getElementById('compose').close();
+  render();
+  toast('Saved.');
+  autoSaveToFolder();
+}
+
+document.getElementById('file-in').addEventListener('change', e => importFiles(e.target.files));
+const dropZone = document.getElementById('drop');
+['dragenter','dragover'].forEach(ev => dropZone.addEventListener(ev, e => { e.preventDefault(); dropZone.classList.add('over'); }));
+['dragleave','drop'].forEach(ev => dropZone.addEventListener(ev, e => { e.preventDefault(); dropZone.classList.remove('over'); }));
+dropZone.addEventListener('drop', e => { if(e.dataTransfer.files.length) importFiles(e.dataTransfer.files); });
+
+function allTags(){
+  const s = new Set();
+  items.forEach(it => (it.tags||[]).forEach(t => s.add(t)));
+  return [...s].sort();
+}
+function renderTags(){
+  const bar = document.getElementById('tagbar');
+  const tags = allTags();
+  if(!tags.length){ bar.innerHTML = ''; return; }
+  bar.innerHTML = tags.map(t => `<button data-t="${esc(t)}" class="${activeTag===t?'on':''}">${esc(t)}</button>`).join('')
+    + `<button data-t="" class="${activeTag===null?'on':''}" style="opacity:.8">All</button>`;
+  bar.querySelectorAll('button').forEach(b => b.onclick = () => { activeTag = b.dataset.t || null; render(); });
+}
+
+function matches(it, q){
+  if(activeTag && !(it.tags||[]).includes(activeTag)) return false;
+  if(!q) return true;
+  const hay = [it.name||'', (it.tags||[]).join(' '), it.folderPath||'', it.notes||'', it.content||''].join(' ').toLowerCase();
+  return hay.includes(q);
+}
+
+function render(){
+  const q = document.getElementById('search').value.trim().toLowerCase();
+  renderTags();
+  const list = items.filter(it => matches(it, q)).sort((a,b) => (b.updatedAt||b.addedAt) - (a.updatedAt||a.addedAt));
+  document.getElementById('count').textContent = items.length + ' item' + (items.length===1?'':'s') + ((q||activeTag)?' · '+list.length+' shown':'');
+  document.getElementById('empty').style.display = items.length ? 'none' : 'block';
+  const grid = document.getElementById('grid');
+  grid.innerHTML = list.map(it => `
+    <div class="card" data-id="${it.id}">
+      <div class="card-top">
+        <span class="kind">${KIND_LABEL[it.kind||'html']||'HTML'}</span>
+        <span class="meta">${fmtSize(it.size||0)} · ${new Date(it.addedAt||Date.now()).toLocaleDateString()}</span>
+      </div>
+      <div class="name">${esc(it.name)}</div>
+      ${it.folderPath ? `<div class="loc">Location: ${esc(it.folderPath)}</div>` : ''}
+      ${it.notes ? `<div class="hint">${esc(it.notes)}</div>` : ''}
+      ${(it.tags&&it.tags.length) ? `<div class="tags">${it.tags.map(t=>`<span>${esc(t)}</span>`).join('')}</div>` : ''}
+    </div>
+  `).join('');
+  grid.querySelectorAll('.card').forEach(c => c.onclick = () => openDlg(c.dataset.id));
+}
+
+function fmtSize(n){
+  if(n >= 1048576) return (n/1048576).toFixed(1) + ' MB';
+  if(n >= 1024) return Math.round(n/1024) + ' KB';
+  return n + ' B';
+}
+function esc(s){ return String(s).replace(/[&<>"]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m])); }
+document.getElementById('search').addEventListener('input', render);
+
+const dlg = document.getElementById('dlg');
+dlg.addEventListener('close', () => { document.getElementById('prevFrame').srcdoc = ''; });
+
+function openDlg(id){
+  const it = items.find(x => x.id === id); if(!it) return;
+  curId = id;
+  const isHtml = (it.kind||'html') === 'html';
+  document.getElementById('e-name').value = it.name || '';
+  document.getElementById('e-tags').value = (it.tags||[]).join(', ');
+  document.getElementById('e-path').value = it.folderPath || '';
+  document.getElementById('e-notes').value = it.notes || '';
+  document.getElementById('prevFrame').style.display = isHtml ? 'block' : 'none';
+  document.getElementById('e-content').style.display = isHtml ? 'none' : 'block';
+  if(isHtml) document.getElementById('prevFrame').srcdoc = it.html || '';
+  else document.getElementById('e-content').value = it.content || '';
+  dlg.showModal();
+}
+
+async function closeDlg(){
+  const it = items.find(x => x.id === curId);
+  if(it){
+    it.name = document.getElementById('e-name').value.trim() || it.name;
+    it.tags = document.getElementById('e-tags').value.split(',').map(s=>s.trim()).filter(Boolean);
+    it.folderPath = document.getElementById('e-path').value.trim();
+    it.notes = document.getElementById('e-notes').value;
+    it.updatedAt = Date.now();
+    if((it.kind||'html') !== 'html'){
+      it.content = document.getElementById('e-content').value;
+      it.size = new Blob([it.content]).size;
+    }
+    await putItem(it);
+    items = await loadAll();
+    render();
+    autoSaveToFolder();
+  }
+  document.getElementById('prevFrame').srcdoc = '';
+  dlg.close();
+}
+
+function openFull(){
+  const it = items.find(x => x.id === curId); if(!it) return;
+  const isHtml = (it.kind||'html') === 'html';
+  const body = isHtml
+    ? (it.html || '')
+    : `<pre style="white-space:pre-wrap;font:15px/1.6 ui-monospace,monospace;padding:24px">${esc(document.getElementById('e-content').value)}</pre>`;
+  const url = URL.createObjectURL(new Blob([body], {type:'text/html'}));
+  window.open(url, '_blank');
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
+}
+
+function downloadOne(){
+  const it = items.find(x => x.id === curId); if(!it) return;
+  const isHtml = (it.kind||'html') === 'html';
+  const raw = isHtml ? (it.html || '') : document.getElementById('e-content').value;
+  const safeBase = (it.name || 'snippet').trim().replace(/[^\w\-]+/g, '_').replace(/^_+|_+$/g, '') || 'snippet';
+  const ext = isHtml ? '.html' : (it.kind === 'json' ? '.json' : it.kind === 'js' ? '.js' : it.kind === 'md' ? '.md' : '.txt');
+  const mime = isHtml ? 'text/html;charset=utf-8' : 'text/plain;charset=utf-8';
+  try{
+    const blob = new Blob([raw], {type: mime});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = safeBase + ext;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 3000);
+    toast('Downloaded ' + safeBase + ext);
+  }catch(err){
+    console.error('Download failed:', err);
+    toast('Could not trigger download here. Try "Open full tab" and save from the browser.');
+  }
+}
+
+async function delOne(){
+  if(!curId) return;
+  const it = items.find(x => x.id === curId);
+  if(!confirm(`Delete "${it ? it.name : 'this item'}"? This cannot be undone.`)) return;
+  await delItem(curId);
+  items = await loadAll();
+  document.getElementById('prevFrame').srcdoc = '';
+  dlg.close();
+  render();
+  toast('Item deleted.');
+  autoSaveToFolder();
+}
+
+function buildBackupHtml(){
+  const clone = document.documentElement.cloneNode(true);
+  const toastEl = clone.querySelector('#toastEl'); if(toastEl) toastEl.remove();
+  const frame = clone.querySelector('#prevFrame'); if(frame) frame.removeAttribute('srcdoc');
+  clone.querySelectorAll('dialog').forEach(d => d.removeAttribute('open'));
+  const oldSeed = clone.querySelector('#seed-data'); if(oldSeed) oldSeed.remove();
+  const seed = document.createElement('script');
+  seed.id = 'seed-data'; seed.type = 'application/json';
+  seed.textContent = JSON.stringify(items).replace(/<\/script/g, '<\\/script');
+  clone.querySelector('body').appendChild(seed);
+  return '<!DOCTYPE html>\n' + clone.outerHTML;
+}
+
+function exportBackup(){
+  if(!items.length){ toast('Nothing to back up yet.'); return; }
+  const filename = `snippet-library-${LIBRARY_ID}-backup-${new Date().toISOString().slice(0,10)}.html`;
+  const blob = new Blob([buildBackupHtml()], {type:'text/html;charset=utf-8'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 3000);
+  toast('Saved backup: ' + filename);
+}
+
+async function maybeImportSeed(){
+  const seedEl = document.getElementById('seed-data');
+  if(!seedEl) return;
+  try{
+    const seed = JSON.parse(seedEl.textContent);
+    const existing = await loadAll();
+    if(existing.length) return;
+    for(const it of seed) await putItem(it);
+    toast('Restored ' + seed.length + ' items from backup.');
+  }catch(err){ console.error('Seed restore failed:', err); }
+}
+
+const fsaSupported = () => typeof window.showDirectoryPicker === 'function';
+function updateSyncUI(){
+  const btn = document.getElementById('sync-btn');
+  const bar = document.getElementById('status-bar');
+  if(!fsaSupported()){ bar.style.display = 'none'; return; }
+  if(syncHandle){
+    btn.textContent = 'Synced ✓';
+    bar.style.display = 'block';
+    bar.textContent = 'Auto-saving backup snapshot to folder "' + syncHandle.name + '".';
+  }else{
+    btn.textContent = 'Link folder';
+    bar.style.display = 'none';
+  }
+}
+
+async function toggleSyncFolder(){
+  if(!fsaSupported()){ toast('Folder linking works in Chrome/Edge; use "Backup (.html)" instead.'); return; }
+  if(syncHandle){
+    syncHandle = null;
+    await setSetting('syncFolder', null);
+    updateSyncUI();
+    toast('Folder unlinked.');
+    return;
+  }
+  try{
+    const handle = await window.showDirectoryPicker();
+    const perm = await handle.requestPermission({mode:'readwrite'});
+    if(perm !== 'granted'){ toast('Folder permission was not granted.'); return; }
+    syncHandle = handle;
+    updateSyncUI();
+    await autoSaveToFolder(true);
+    try{ await setSetting('syncFolder', handle); }catch(_){}
+  }catch(err){ if(err && err.name !== 'AbortError') toast('Folder link error: ' + err.message); }
+}
+
+async function autoSaveToFolder(immediate){
+  if(!syncHandle) return;
+  clearTimeout(syncTimer);
+  const run = async()=>{
+    try{
+      const perm = await syncHandle.queryPermission({mode:'readwrite'});
+      if(perm !== 'granted'){ updateSyncUI(); return; }
+      const fh = await syncHandle.getFileHandle(`snippet-library-${LIBRARY_ID}-latest.html`, {create:true});
+      const w = await fh.createWritable();
+      await w.write(buildBackupHtml());
+      await w.close();
+    }catch(err){ console.error('Auto-save failed:', err); }
+  };
+  if(immediate) await run(); else syncTimer = setTimeout(run, 1000);
+}
+
+async function restoreSync(){
+  if(!fsaSupported()) return;
+  try{
+    const handle = await getSetting('syncFolder');
+    if(!handle) return;
+    const perm = await handle.queryPermission({mode:'readwrite'});
+    if(perm === 'granted'){ syncHandle = handle; updateSyncUI(); return; }
+    syncHandle = handle;
+    const bar = document.getElementById('status-bar');
+    bar.style.display = 'block';
+    bar.innerHTML = `Folder "${esc(handle.name)}" needs permission to resume auto-save. <button onclick="reconnectSync()">Reconnect</button>`;
+  }catch(_){}
+}
+
+async function reconnectSync(){
+  if(!syncHandle) return;
+  try{
+    const perm = await syncHandle.requestPermission({mode:'readwrite'});
+    if(perm === 'granted'){ updateSyncUI(); toast('Reconnected.'); }
+  }catch(err){ toast('Reconnect failed: ' + err.message); }
+}
+function exportCatalogJson(){
+  if(!items.length){ toast('Nothing in the catalog to export.'); return; }
+  const payload = {
+    app: 'SnippetLibrary',
+    version: 1,
+    libraryId: LIBRARY_ID,
+    exportedAt: new Date().toISOString(),
+    items
+  };
+  const filename = `snippet-library-${LIBRARY_ID}-catalog-${new Date().toISOString().slice(0,10)}.json`;
+  const blob = new Blob([JSON.stringify(payload, null, 2)], {type:'application/json;charset=utf-8'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 3000);
+  toast('Exported catalog: ' + filename);
+}
+
+async function importCatalogJson(file){
+  if(!file) return;
+  try{
+    const text = await file.text();
+    const parsed = JSON.parse(text);
+    const incoming = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.items) ? parsed.items : null);
+    if(!incoming){ toast('Invalid catalog JSON format.'); return; }
+
+    let added = 0, updated = 0, duplicates = 0;
+    for(const raw of incoming){
+      if(!raw || !raw.id) continue;
+      const existing = items.find(x => x.id === raw.id);
+      const merged = {
+        id: raw.id,
+        name: raw.name || '(untitled)',
+        kind: raw.kind || (raw.html ? 'html' : 'note'),
+        tags: Array.isArray(raw.tags) ? raw.tags : [],
+        folderPath: raw.folderPath || '',
+        notes: raw.notes || '',
+        content: raw.content || '',
+        html: raw.html || '',
+        size: raw.size || new Blob([raw.html || raw.content || '']).size,
+        addedAt: raw.addedAt || Date.now(),
+        updatedAt: raw.updatedAt || Date.now(),
+        source: raw.source || 'json-import'
+      };
+      const mergedContent = merged.html || merged.content || '';
+      const duplicateContent = mergedContent && items.find(x => x.id !== merged.id && (x.html || x.content || '') === mergedContent);
+      if(duplicateContent){ duplicates++; continue; }
+      if(!existing || (merged.updatedAt >= (existing.updatedAt || existing.addedAt || 0))){
+        await putItem(merged);
+        if(existing) updated++; else added++;
+      }
+    }
+    items = await loadAll();
+    render();
+    autoSaveToFolder();
+    toast(`Catalog synced: ${added} added, ${updated} updated${duplicates ? `, ${duplicates} duplicate${duplicates===1?'':'s'} skipped by content` : ''}.`);
+  }catch(err){
+    console.error('JSON import error:', err);
+    toast('Could not read JSON catalog.');
+  }
+}
+
+document.getElementById('json-in').addEventListener('change', e => {
+  importCatalogJson(e.target.files[0]);
+  e.target.value = '';
+});
+function toast(msg){
+  let el = document.getElementById('toastEl');
+  if(!el){
+    el = document.createElement('div');
+    el.id = 'toastEl';
+    el.style.cssText = 'position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 15px;border-radius:10px;font-size:12.5px;z-index:100;transition:opacity .2s';
+    document.body.appendChild(el);
+  }
+  el.textContent = msg;
+  el.style.opacity = '1';
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { el.style.opacity = '0'; }, 2600);
+}
+
+(async function(){
+  try{ db = await openDB(); }
+  catch(_){
+    document.getElementById('empty').textContent = 'Browser storage is blocked here, so items cannot be saved.';
+    document.getElementById('empty').style.display = 'block';
+    return;
+  }
+  await maybeImportSeed();
+  items = await loadAll();
+  render();
+  await restoreSync();
+})();
+</script>
+</body>
+</html>
